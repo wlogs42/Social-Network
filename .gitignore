@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+
+.idea/
+.vs/
+*.user
+*.suo
+*.DotSettings.user
+
+bin/
+obj/
+TestResults/
+
+.env
+*.local.json

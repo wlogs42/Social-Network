@@ -1,0 +1,52 @@
+<header class="page-header">
+  <h1>Users</h1>
+  <a class="btn btn-primary" routerLink="new">New user</a>
+</header>
+
+@if (store.error(); as error) {
+  <p class="alert" role="alert">{{ error }}</p>
+}
+
+@if (store.users().length) {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Account name</th>
+          <th>Email</th>
+          <th>Gender</th>
+          <th>Date of birth</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of store.users(); track user.id) {
+          <tr>
+            <td class="strong">{{ user.username }}</td>
+            <td>{{ user.accountName }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.gender }}</td>
+            <td>{{ user.dateOfBirth | date: 'mediumDate' }}</td>
+            <td>
+              <span class="badge" [class.badge-inactive]="!user.isActive">
+                {{ user.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="btn" [routerLink]="user.id">Edit</a>
+                <button class="btn btn-danger" type="button" (click)="remove(user)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (store.loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <p class="muted">No users yet.</p>
+}

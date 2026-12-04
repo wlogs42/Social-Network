@@ -1,0 +1,79 @@
+<header class="page-header">
+  <h1>{{ isEdit() ? 'Edit user' : 'New user' }}</h1>
+</header>
+
+@if (store.error(); as error) {
+  <p class="alert" role="alert">{{ error }}</p>
+}
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="grid">
+    <label class="field">
+      <span>Username</span>
+      <input formControlName="username" autocomplete="username" />
+      @if (isInvalid('username')) {
+        <small class="field-error">Required, up to 50 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Account name</span>
+      <input formControlName="accountName" autocomplete="name" />
+      @if (isInvalid('accountName')) {
+        <small class="field-error">Required, up to 100 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Email</span>
+      <input type="email" formControlName="email" autocomplete="email" />
+      @if (isInvalid('email')) {
+        <small class="field-error">Enter a valid email.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>{{ isEdit() ? 'New password' : 'Password' }}</span>
+      <input
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [placeholder]="isEdit() ? 'Leave empty to keep current' : ''"
+      />
+      @if (isInvalid('password')) {
+        <small class="field-error">8 to 72 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Date of birth</span>
+      <input type="date" formControlName="dateOfBirth" [max]="today" />
+      @if (isInvalid('dateOfBirth')) {
+        <small class="field-error">Required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Gender</span>
+      <select formControlName="gender">
+        @for (gender of genders; track gender) {
+          <option [value]="gender">{{ gender }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (isEdit()) {
+    <label class="checkbox">
+      <input type="checkbox" formControlName="isActive" />
+      <span>Active</span>
+    </label>
+  }
+
+  <footer class="form-actions">
+    <a class="btn" routerLink="/users">Cancel</a>
+    <button class="btn btn-primary" type="submit" [disabled]="store.loading()">
+      {{ isEdit() ? 'Save changes' : 'Create user' }}
+    </button>
+  </footer>
+</form>
