@@ -15,6 +15,10 @@ export function toErrorMessage(error: unknown): string {
     return 'Server is unreachable.';
   }
 
+  if (error.status === 429) {
+    return 'Too many attempts. Please wait and try again.';
+  }
+
   const problem = error.error as ProblemDetails | null;
 
   if (problem?.errors) {

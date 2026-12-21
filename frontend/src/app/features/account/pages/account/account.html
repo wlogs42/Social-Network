@@ -1,0 +1,89 @@
+<header class="page-header">
+  <h1>Account</h1>
+</header>
+
+@if (auth.user(); as user) {
+  <section class="card section">
+    <h2>Profile</h2>
+    <dl class="details">
+      <dt>Username</dt>
+      <dd>{{ user.username }}</dd>
+      <dt>Email</dt>
+      <dd>{{ user.email }}</dd>
+      <dt>Role</dt>
+      <dd>{{ user.role }}</dd>
+      <dt>Last sign-in</dt>
+      <dd>{{ user.lastLoginAt ? (user.lastLoginAt | date: 'medium') : '—' }}</dd>
+    </dl>
+    <a class="btn" [routerLink]="['/users', user.id]">Edit profile</a>
+  </section>
+}
+
+<section class="card section">
+  <h2>Change password</h2>
+  <p class="muted">Other devices will be signed out after the change.</p>
+
+  @if (passwordChanged()) {
+    <p class="notice" role="status">Your password has been changed.</p>
+  }
+
+  @if (passwordAction.error(); as error) {
+    <p class="alert" role="alert">{{ error }}</p>
+  }
+
+  <form class="stack narrow" [formGroup]="form" (ngSubmit)="changePassword()" novalidate>
+    <label class="field">
+      <span>Current password</span>
+      <app-password-input
+        [control]="form.controls.currentPassword"
+        autocomplete="current-password"
+      />
+    </label>
+
+    <label class="field">
+      <span>New password</span>
+      <app-password-input [control]="form.controls.newPassword" autocomplete="new-password" />
+      <small
+        [class]="
+          form.controls.newPassword.invalid && form.controls.newPassword.touched
+            ? 'field-error'
+            : 'field-hint'
+        "
+      >
+        {{ passwordHint }}
+      </small>
+    </label>
+
+    <label class="field">
+      <span>Confirm new password</span>
+      <app-password-input [control]="form.controls.confirmPassword" autocomplete="new-password" />
+      @if (passwordsMismatch) {
+        <small class="field-error">Passwords do not match.</small>
+      }
+    </label>
+
+    <div>
+      <button class="btn btn-primary" type="submit" [disabled]="passwordAction.pending()">
+        Change password
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="card section">
+  <h2>Sessions</h2>
+  <p class="muted">Signed in on a device you don't recognise? End every session at once.</p>
+
+  @if (sessionsAction.error(); as error) {
+    <p class="alert" role="alert">{{ error }}</p>
+  }
+
+  <button
+    class="btn btn-danger"
+    type="button"
+    [disabled]="sessionsAction.pending()"
+    (click)="logoutEverywhere()"
+  >
+    Sign out everywhere
+  </button>
+</section>

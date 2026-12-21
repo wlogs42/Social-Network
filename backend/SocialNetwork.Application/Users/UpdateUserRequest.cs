@@ -5,7 +5,8 @@ namespace SocialNetwork.Application.Users;
 
 public sealed record UpdateUserRequest
 {
-    [Required, StringLength(User.UsernameMaxLength)]
+    [Required, StringLength(User.UsernameMaxLength, MinimumLength = UsernameRules.MinLength)]
+    [RegularExpression(UsernameRules.Pattern, ErrorMessage = UsernameRules.Message)]
     public required string Username { get; init; }
 
     [Required, StringLength(User.AccountNameMaxLength)]
@@ -19,5 +20,8 @@ public sealed record UpdateUserRequest
     [EnumDataType(typeof(Gender))]
     public required Gender Gender { get; init; }
 
-    public required bool IsActive { get; init; }
+    public bool? IsActive { get; init; }
+
+    [EnumDataType(typeof(Role))]
+    public Role? Role { get; init; }
 }

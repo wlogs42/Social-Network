@@ -1,0 +1,14 @@
+<h1 class="auth-title">Email confirmation</h1>
+
+@if (action.pending()) {
+  <p class="auth-subtitle">Confirming your email…</p>
+} @else if (confirmed()) {
+  <p class="notice" role="status">Your email is confirmed. You can sign in now.</p>
+  <a class="btn btn-primary btn-block" routerLink="/auth/login">Sign in</a>
+} @else if (action.error(); as error) {
+  <p class="alert" role="alert">{{ error }}</p>
+  <nav class="auth-links">
+    <a class="link" routerLink="/auth/resend-confirmation">Send a new link</a>
+    <a class="link" routerLink="/auth/login">Back to sign in</a>
+  </nav>
+}

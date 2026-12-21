@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using SocialNetwork.Application.Common.Validation;
 using SocialNetwork.Domain.Users;
 
 namespace SocialNetwork.Application.Users;
 
 public sealed record CreateUserRequest
 {
-    [Required, StringLength(User.UsernameMaxLength)]
+    [Required, StringLength(User.UsernameMaxLength, MinimumLength = UsernameRules.MinLength)]
+    [RegularExpression(UsernameRules.Pattern, ErrorMessage = UsernameRules.Message)]
     public required string Username { get; init; }
 
     [Required, StringLength(User.AccountNameMaxLength)]
@@ -14,7 +16,7 @@ public sealed record CreateUserRequest
     [Required, EmailAddress, StringLength(User.EmailMaxLength)]
     public required string Email { get; init; }
 
-    [Required, StringLength(PasswordRules.MaxLength, MinimumLength = PasswordRules.MinLength)]
+    [Required, StrongPassword]
     public required string Password { get; init; }
 
     public required DateOnly DateOfBirth { get; init; }
