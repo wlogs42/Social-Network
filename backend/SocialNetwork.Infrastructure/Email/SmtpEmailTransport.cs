@@ -29,7 +29,12 @@ internal sealed class SmtpEmailTransport(IOptions<EmailOptions> options) : IEmai
         await client.ConnectAsync(
             host,
             smtp.Port,
-            smtp.UseStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.SslOnConnect,
+            smtp.Security switch
+            {
+                SmtpSecurity.SslOnConnect => SecureSocketOptions.SslOnConnect,
+                SmtpSecurity.None => SecureSocketOptions.None,
+                _ => SecureSocketOptions.StartTls
+            },
             cancellationToken);
 
         if (!string.IsNullOrEmpty(smtp.Username))

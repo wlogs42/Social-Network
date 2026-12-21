@@ -75,7 +75,16 @@ App: http://localhost:4200. Requests to `/api` are proxied to the backend (`fron
 - Account lockout after 5 failed attempts for 15 minutes, plus per-IP rate limiting on auth endpoints.
 - Sign-up, password reset and resend confirmation never reveal whether an email is registered.
 
-In development emails are written to the API log. For real delivery configure SMTP:
+In development emails are written to the API log. To see them as real emails, run Mailpit and point the API at it:
+
+```bash
+docker run -d --name socialnetwork-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
+dotnet user-secrets set "Email:Smtp:Host" "localhost" --project SocialNetwork.API
+dotnet user-secrets set "Email:Smtp:Port" "1025" --project SocialNetwork.API
+dotnet user-secrets set "Email:Smtp:Security" "None" --project SocialNetwork.API
+```
+
+Inbox: http://localhost:8025. For real delivery configure SMTP (`Email:Smtp:Security` is `StartTls` by default):
 
 ```bash
 dotnet user-secrets set "Email:Smtp:Host" "smtp.example.com" --project SocialNetwork.API

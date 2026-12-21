@@ -25,6 +25,13 @@ public sealed class EmailOptions
 
         public string? Password { get; init; }
 
-        public bool UseStartTls { get; init; } = true;
+        public SmtpSecurity Security { get; init; } = SmtpSecurity.StartTls;
     }
+}
+
+public enum SmtpSecurity
+{
+    StartTls,
+    SslOnConnect,
+    None
 }
