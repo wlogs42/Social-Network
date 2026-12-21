@@ -16,7 +16,7 @@ partial class SocialNetworkDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204102326_UserSchemaHardening";
+    public override string LastMigrationId => "20261218155342_Authentication";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,87 @@ partial class SocialNetworkDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("SocialNetwork.Domain.Auth.OneTimeToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("ConsumedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Purpose")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("char(64)")
+                    .IsFixedLength();
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.HasIndex("UserId", "Purpose", "ConsumedAt");
+
+                b.ToTable("OneTimeTokens");
+            });
+
+        modelBuilder.Entity("SocialNetwork.Domain.Auth.RefreshToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("FamilyId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("ReplacedById")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("RevokedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("char(64)")
+                    .IsFixedLength();
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FamilyId");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.HasIndex("UserId", "RevokedAt");
+
+                b.ToTable("RefreshTokens");
+            });
 
         modelBuilder.Entity("SocialNetwork.Domain.Users.User", b =>
             {
@@ -48,6 +129,12 @@ partial class SocialNetworkDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
 
+                b.Property<bool>("EmailConfirmed")
+                    .HasColumnType("bit");
+
+                b.Property<int>("FailedLoginAttempts")
+                    .HasColumnType("int");
+
                 b.Property<string>("Gender")
                     .IsRequired()
                     .HasMaxLength(16)
@@ -59,10 +146,25 @@ partial class SocialNetworkDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("LastActivityAt")
                     .HasColumnType("datetime2");
 
+                b.Property<DateTime?>("LastLoginAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("LockoutEndsAt")
+                    .HasColumnType("datetime2");
+
                 b.Property<string>("PasswordHash")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("nvarchar(16)");
+
+                b.Property<Guid>("SecurityStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Username")
                     .IsRequired()
@@ -78,6 +180,24 @@ partial class SocialNetworkDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("SocialNetwork.Domain.Auth.OneTimeToken", b =>
+            {
+                b.HasOne("SocialNetwork.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("SocialNetwork.Domain.Auth.RefreshToken", b =>
+            {
+                b.HasOne("SocialNetwork.Domain.Users.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

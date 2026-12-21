@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { toErrorMessage } from '../../../core/api/error-message';
-import { CreateUserRequest, UpdateUserRequest, User } from '../models/user';
+import { CreateUserRequest, UpdateUserRequest, User } from '../../../core/models/user';
 import { UsersApi } from './users-api';
 
 @Injectable({ providedIn: 'root' })
@@ -37,14 +37,16 @@ export class UsersStore {
     });
   }
 
-  update(id: string, request: UpdateUserRequest, newPassword?: string): Promise<boolean> {
-    return this.run(async () => {
-      const updated = await firstValueFrom(this.api.update(id, request));
-      if (newPassword) {
-        await firstValueFrom(this.api.changePassword(id, { newPassword }));
-      }
-      this._users.update((users) => users.map((user) => (user.id === id ? updated : user)));
+  async update(id: string, request: UpdateUserRequest): Promise<User | null> {
+    let updated: User | null = null;
+    await this.run(async () => {
+      const user = await firstValueFrom(this.api.update(id, request));
+      this._users.update((users) =>
+        users.map((existing) => (existing.id === id ? user : existing)),
+      );
+      updated = user;
     });
+    return updated;
   }
 
   remove(id: string): Promise<boolean> {

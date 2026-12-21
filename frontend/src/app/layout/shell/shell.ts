@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 
 @Component({
   selector: 'app-shell',
@@ -7,4 +8,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })
-export class Shell {}
+export class Shell {
+  protected readonly auth = inject(AuthStore);
+
+  protected logout(): Promise<void> {
+    return this.auth.logout();
+  }
+}

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SocialNetwork.Application.Abstractions;
+using SocialNetwork.Domain.Auth;
 using SocialNetwork.Domain.Users;
 using SocialNetwork.Infrastructure.Persistence.Converters;
 
@@ -9,6 +10,8 @@ public sealed class SocialNetworkDbContext(DbContextOptions<SocialNetworkDbConte
     : DbContext(options), IUnitOfWork
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<OneTimeToken> OneTimeTokens => Set<OneTimeToken>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

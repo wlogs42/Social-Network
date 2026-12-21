@@ -1,0 +1,92 @@
+@if (registeredEmail(); as email) {
+  <h1 class="auth-title">Check your inbox</h1>
+  <p class="auth-subtitle">
+    We sent a confirmation link to <strong>{{ email }}</strong>. Follow it to activate your account.
+  </p>
+  <nav class="auth-links">
+    <a class="link" routerLink="/auth/resend-confirmation" [queryParams]="{ email }"
+      >Didn't get the email?</a
+    >
+    <a class="link" routerLink="/auth/login">Back to sign in</a>
+  </nav>
+} @else {
+  <h1 class="auth-title">Create account</h1>
+  <p class="auth-subtitle">Join SocialNetwork in a minute.</p>
+
+  @if (action.error(); as error) {
+    <p class="alert" role="alert">{{ error }}</p>
+  }
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label class="field">
+      <span>Username</span>
+      <input
+        formControlName="username"
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      @if (isInvalid('username')) {
+        <small class="field-error">{{ usernameHint }}</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Display name</span>
+      <input formControlName="accountName" autocomplete="name" />
+      @if (isInvalid('accountName')) {
+        <small class="field-error">Required, up to 100 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Email</span>
+      <input type="email" formControlName="email" autocomplete="email" />
+      @if (isInvalid('email')) {
+        <small class="field-error">Enter a valid email.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <app-password-input [control]="form.controls.password" autocomplete="new-password" />
+      <small [class]="isInvalid('password') ? 'field-error' : 'field-hint'">{{
+        passwordHint
+      }}</small>
+    </label>
+
+    <label class="field">
+      <span>Confirm password</span>
+      <app-password-input [control]="form.controls.confirmPassword" autocomplete="new-password" />
+      @if (passwordsMismatch) {
+        <small class="field-error">Passwords do not match.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Date of birth</span>
+      <input type="date" formControlName="dateOfBirth" [max]="today" />
+      @if (isInvalid('dateOfBirth')) {
+        <small class="field-error">Required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Gender</span>
+      <select formControlName="gender">
+        @for (gender of genders; track gender) {
+          <option [value]="gender">{{ gender }}</option>
+        }
+      </select>
+    </label>
+
+    <button class="btn btn-primary btn-block" type="submit" [disabled]="action.pending()">
+      {{ action.pending() ? 'Creating account…' : 'Create account' }}
+    </button>
+  </form>
+
+  <nav class="auth-links">
+    <span class="muted">Already have an account?</span>
+    <a class="link" routerLink="/auth/login">Sign in</a>
+  </nav>
+}

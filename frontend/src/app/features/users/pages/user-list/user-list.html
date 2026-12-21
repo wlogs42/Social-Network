@@ -1,6 +1,8 @@
 <header class="page-header">
   <h1>Users</h1>
-  <a class="btn btn-primary" routerLink="new">New user</a>
+  @if (auth.isAdmin()) {
+    <a class="btn btn-primary" routerLink="new">New user</a>
+  }
 </header>
 
 @if (store.error(); as error) {
@@ -17,6 +19,7 @@
           <th>Email</th>
           <th>Gender</th>
           <th>Date of birth</th>
+          <th>Role</th>
           <th>Status</th>
           <th></th>
         </tr>
@@ -29,16 +32,21 @@
             <td>{{ user.email }}</td>
             <td>{{ user.gender }}</td>
             <td>{{ user.dateOfBirth | date: 'mediumDate' }}</td>
+            <td>{{ user.role }}</td>
             <td>
               <span class="badge" [class.badge-inactive]="!user.isActive">
                 {{ user.isActive ? 'Active' : 'Inactive' }}
               </span>
             </td>
             <td>
-              <div class="actions">
-                <a class="btn" [routerLink]="user.id">Edit</a>
-                <button class="btn btn-danger" type="button" (click)="remove(user)">Delete</button>
-              </div>
+              @if (canManage(user)) {
+                <div class="actions">
+                  <a class="btn" [routerLink]="user.id">Edit</a>
+                  <button class="btn btn-danger" type="button" (click)="remove(user)">
+                    Delete
+                  </button>
+                </div>
+              }
             </td>
           </tr>
         }

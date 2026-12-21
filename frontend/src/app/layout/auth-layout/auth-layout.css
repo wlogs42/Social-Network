@@ -1,0 +1,19 @@
+.auth-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 64px 16px;
+}
+
+.brand {
+  margin-bottom: 24px;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+}

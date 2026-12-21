@@ -3,7 +3,15 @@
     <a class="brand" routerLink="/">SocialNetwork</a>
     <nav class="nav">
       <a routerLink="/users" routerLinkActive="active">Users</a>
+      <a routerLink="/account" routerLinkActive="active">Account</a>
     </nav>
+
+    @if (auth.user(); as user) {
+      <div class="session">
+        <span class="muted">{{ user.accountName }}</span>
+        <button class="btn" type="button" (click)="logout()">Sign out</button>
+      </div>
+    }
   </div>
 </header>
 

@@ -43,3 +43,10 @@
   padding-top: 32px;
   padding-bottom: 48px;
 }
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}

@@ -1,0 +1,29 @@
+.section {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.narrow {
+  max-width: 400px;
+  margin-top: 16px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  margin: 16px 0 20px;
+}
+
+.details dt {
+  color: var(--muted);
+}
+
+.details dd {
+  margin: 0;
+}
